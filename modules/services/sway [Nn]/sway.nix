@@ -72,7 +72,6 @@
           playerctl
           slurp
           swaylock-effects
-          waybar
           wf-recorder
           wl-clipboard
           xdg-user-dirs
@@ -115,7 +114,8 @@
 
           menu = "rofiWindow"; # See scripts + rofi
 
-          bars = [{command = "${pkgs.waybar}/bin/waybar";}];
+          # waybar itself is installed by the waybar aspect, which may pin it
+          bars = [{command = lib.getExe config.programs.waybar.package;}];
 
           # It is super important that the left side of the binding does not include any spaces!
           keybindings = let

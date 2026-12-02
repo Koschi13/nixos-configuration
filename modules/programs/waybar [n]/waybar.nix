@@ -1,7 +1,12 @@
-{self, ...}: {
+{
+  self,
+  inputs,
+  ...
+}: {
   flake.modules.homeManager.waybar = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     colors = config.lib.stylix.colors.withHashtag;
@@ -16,6 +21,8 @@
 
     programs.waybar = {
       enable = true;
+      # Pinned in `flake-file.nix`
+      package = inputs.nixpkgs-waybar.legacyPackages.${pkgs.stdenv.hostPlatform.system}.waybar;
       systemd = {
         enable = false;
         targets = ["graphical-session.target"];

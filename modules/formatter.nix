@@ -62,6 +62,40 @@
                   break
       sys.exit(status)
     '';
+
+    # Refuses to commit once an upstream issue a workaround waits for is
+    # closed, as a reminder to remove the workaround. Passes if GitHub isn't
+    # reachable, so that committing offline still works.
+    upstream-issues = pkgs.writers.writePython3Bin "upstream-issues" {} ''
+      import json
+      import sys
+      import urllib.request
+
+      # (repository, issue, workaround to remove once it's closed)
+      WATCHED = [
+          ("Alexays/Waybar", 5477,
+           "the waybar pin in modules/programs/waybar [n]/flake-file.nix"),
+      ]
+
+      status = 0
+      for repository, issue, workaround in WATCHED:
+          url = f"https://github.com/{repository}/issues/{issue}"
+          request = urllib.request.Request(
+              f"https://api.github.com/repos/{repository}/issues/{issue}",
+              headers={"Accept": "application/vnd.github+json"})
+          try:
+              with urllib.request.urlopen(request, timeout=5) as response:
+                  state = json.load(response)["state"]
+          except Exception as error:
+              print(f"upstream-issues: skipping {url}: {error}",
+                    file=sys.stderr)
+              continue
+          if state == "closed":
+              print(f"upstream-issues: {url} is closed, remove {workaround}",
+                    file=sys.stderr)
+              status = 1
+      sys.exit(status)
+    '';
   in {
     # `nix fmt`, also used by the `treefmt` git hook
     treefmt.programs.alejandra.enable = true;
@@ -79,6 +113,13 @@
           enable = true;
           name = "secrets-guard";
           entry = pkgs.lib.getExe secrets-guard;
+          pass_filenames = false;
+          always_run = true;
+        };
+        upstream-issues = {
+          enable = true;
+          name = "upstream-issues";
+          entry = pkgs.lib.getExe upstream-issues;
           pass_filenames = false;
           always_run = true;
         };

@@ -51,7 +51,7 @@
           servers);
 
       home.packages = with pkgs; [
-        nvtopPackages.full
+        nvtop
         android-tools
         android-studio
         proton-vpn
