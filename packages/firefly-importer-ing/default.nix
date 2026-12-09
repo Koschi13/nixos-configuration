@@ -29,7 +29,6 @@ python3Packages.buildPythonApplication {
     alembic
     cryptography
     flask
-    flask-wtf
     gunicorn
     itsdangerous
     psycopg

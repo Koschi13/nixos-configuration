@@ -51,11 +51,10 @@ from flask import (
     session,
     url_for,
 )
-from flask_wtf.csrf import CSRFError, CSRFProtect
 from itsdangerous import BadSignature, URLSafeSerializer
 from sqlalchemy.orm import sessionmaker
 
-from . import converter, db, firefly, uploads
+from . import converter, csrf, db, firefly, uploads
 from .crypto import Vault
 from .models import User
 from .uploads import Check, Upload, UploadStore
@@ -106,9 +105,6 @@ def create_app(config: dict | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=timedelta(days=30),
-        # A form stays valid as long as the session: a preview may be left
-        # open for hours before it is sent
-        WTF_CSRF_TIME_LIMIT=None,
         # Tests send within the request, see `_start_sending`
         SEND_IN_BACKGROUND=True,
     )
@@ -131,7 +127,7 @@ def create_app(config: dict | None = None) -> Flask:
         app.config.get("HTTP_SESSION") or firefly.new_session()
     )
     app.extensions["uploads"] = UploadStore()
-    CSRFProtect(app)
+    csrf.init_app(app)
 
     engine = db.create_engine(app.config["DATABASE_URL"])
     app.extensions["engine"] = engine
@@ -175,7 +171,7 @@ def create_app(config: dict | None = None) -> Flask:
         )
         return redirect(url_for("login"))
 
-    @app.errorhandler(CSRFError)
+    @app.errorhandler(csrf.CSRFError)
     def _csrf_error(exc):
         flash(
             "Die Seite war nicht mehr gültig. Bitte noch einmal versuchen.",

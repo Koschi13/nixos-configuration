@@ -9,7 +9,6 @@ dependencies = [
     "alembic",
     "cryptography",
     "flask>=3",
-    "flask-wtf",
     "gunicorn",
     "itsdangerous",
     "psycopg>=3",

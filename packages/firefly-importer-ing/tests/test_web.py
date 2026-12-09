@@ -2,6 +2,7 @@
 and a real PostgreSQL (see `conftest`)."""
 
 import io
+import re
 import threading
 import time
 from datetime import UTC, datetime, timedelta
@@ -36,7 +37,7 @@ def app(fake, empty_database):
     app = web.create_app(
         {
             "TESTING": True,
-            "WTF_CSRF_ENABLED": False,
+            "CSRF_ENABLED": False,
             "DATABASE_URL": DATABASE_URL,
             "FIREFLY_URL": FIREFLY,
             "IMPORTER_URL": IMPORTER,
@@ -150,6 +151,51 @@ def test_sign_in_returns_to_the_page_asked_for(app, fake):
 def test_sign_in_does_not_return_to_a_form(app):
     response = app.test_client().post(IMPORT + "/send")
     assert response.headers["Location"] == "/login"
+
+
+# --- cross-site request forgery ---------------------------------------------
+
+
+def form_token(client) -> str:
+    """The CSRF token in the sign-in form, as a browser would send it."""
+    (token,) = re.findall(
+        r'name="csrf_token" value="([^"]+)"', page(client, "/login")
+    )
+    return token
+
+
+@pytest.mark.parametrize("token", [None, "", "forged", "gefälscht"])
+def test_a_form_without_its_token_is_refused(app, token):
+    app.config["CSRF_ENABLED"] = True
+    client = app.test_client()
+    form_token(client)
+    data = {"client_id": "7"}
+    if token is not None:
+        data["csrf_token"] = token
+    response = client.post("/login", data=data)
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+
+def test_a_form_with_its_token_is_accepted(app):
+    app.config["CSRF_ENABLED"] = True
+    client = app.test_client()
+    response = client.post(
+        "/login", data={"client_id": "7", "csrf_token": form_token(client)}
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].startswith(FIREFLY)
+
+
+def test_a_token_belongs_to_its_session(app):
+    app.config["CSRF_ENABLED"] = True
+    other_token = form_token(app.test_client())
+    client = app.test_client()
+    form_token(client)
+    response = client.post(
+        "/login", data={"client_id": "7", "csrf_token": other_token}
+    )
+    assert response.headers["Location"] == "/"
 
 
 def test_sign_in_page_shows_only_this_browsers_profiles(app, fake, database):
