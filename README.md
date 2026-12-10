@@ -110,6 +110,7 @@ the gateway pointing at the IP of the server:
 | Name | Service |
 |---|---|
 | `glance.lan` | Glance |
+| `ha.lan` | Home Assistant |
 | `firefly.lan` | Firefly III |
 | `firefly-import.lan` | Firefly III Data Importer |
 | `firefly-ing.lan` | ING importer for Firefly III |

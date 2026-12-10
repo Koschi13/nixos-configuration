@@ -11,6 +11,7 @@ in {
       firefly-iii
       firefly-iii-data-importer
       firefly-importer-ing
+      home-assistant
       mealie
       pgadmin
     ];
