@@ -7,6 +7,7 @@ in {
 
       glance
 
+      audiobookshelf
       backup
       firefly-iii
       firefly-iii-data-importer

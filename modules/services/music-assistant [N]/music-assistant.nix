@@ -8,12 +8,13 @@
   # cache lives in /var/cache/private/music-assistant and is not.
   #
   # The shares come from the secret `homeserver-media-map`, read-only, see
-  # `secrets/README.md`. Everything else is configured in the UI: one
-  # "Filesystem (local disk)" provider per share, with the content type
-  # matching the share (music or audiobooks), and the Sonos provider, which
-  # finds the speakers over mDNS. Upstream adds the Sonos provider itself once
-  # it sees a speaker, the nixpkgs package patches that out, so it is added by
-  # hand. Each of its players becomes a media player in Home Assistant.
+  # `secrets/README.md`. Everything else is configured in the UI: a
+  # "Filesystem (local disk)" provider for the music share, the
+  # Audiobookshelf provider for the audiobooks, see `audiobookshelf`, and the
+  # Sonos provider, which finds the speakers over mDNS. Upstream adds the
+  # Sonos provider itself once it sees a speaker, the nixpkgs package patches
+  # that out, so it is added by hand. Each of its players becomes a media
+  # player in Home Assistant.
   #
   # The base URL (Settings → Core → Webserver) is set to http://ma.lan in the
   # UI. Its default is http://<IP>:8095, which the firewall keeps closed, and
@@ -25,8 +26,11 @@
   # there to log in, so not 127.0.0.1) and a long-lived access token of a Home
   # Assistant admin. From then on the login page offers Home Assistant, and
   # the first login of a Home Assistant user creates their account, as admin
-  # if they are one in Home Assistant. Play history and the progress of
-  # audiobooks are per account.
+  # if they are one in Home Assistant. Play history is per account. The
+  # progress of audiobooks is that of the Audiobookshelf account the provider
+  # logs in with: for progress per person, each gets an Audiobookshelf
+  # provider with their own account, and Music Assistant limits the
+  # providers each user sees (Settings → Users). Admins see all of them.
   #
   # Nix only installs the Python dependencies of the providers listed in
   # `providers`. A provider added in the UI that is missing there fails to
@@ -44,7 +48,8 @@
       dotfiles-backup
       reverse-proxy
 
-      # No user: the service runs as a dynamic user without a fixed uid
+      # No user: the service runs as a dynamic user without a fixed uid. The
+      # same instance as in `audiobookshelf`.
       (self.factory.mount-homeserver {map = "homeserver-media-map";})
     ];
 
@@ -53,6 +58,9 @@
       providers = [
         # ARD's on-demand audio: podcasts, radio plays, documentaries
         "ard_audiothek"
+        # The audiobooks, with their progress synced both ways, see
+        # `audiobookshelf`
+        "audiobookshelf"
         "filesystem_local"
         # Connects to Home Assistant, which enables "Log in with Home
         # Assistant", see above
