@@ -76,6 +76,9 @@
         # Exposes the entities shared with Assist to MCP clients at
         # http://ha.lan/api/mcp, with a long-lived access token
         "mcp_server"
+        # Music Assistant on the same host, `music-assistant`. Added in the UI
+        # with the URL http://127.0.0.1:8095.
+        "music_assistant"
         # Zigbee: for SONOFF dongle
         "zha"
       ];

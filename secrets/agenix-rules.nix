@@ -15,7 +15,7 @@ let
 
   all = [admin alpha epsilon];
 in {
-  "smb-credentials.age".publicKeys = all;
+  "smb-credentials.age".publicKeys = all ++ [fabricator];
   "git-hiq.age".publicKeys = [admin epsilon];
   "firefly-iii-app-key.age".publicKeys = [admin fabricator];
   "firefly-iii-data-importer-auto-import-secret.age".publicKeys = [admin fabricator];
@@ -23,6 +23,7 @@ in {
   "glance-env.age".publicKeys = [admin fabricator];
   "greeter-wallpaper.jpg.age".publicKeys = all;
   "homeserver-map.age".publicKeys = [admin alpha];
+  "homeserver-media-map.age".publicKeys = [admin fabricator];
   "pgadmin-password.age".publicKeys = [admin fabricator];
   "postgresql-admin-password.age".publicKeys = [admin fabricator];
   "restic-fabricator-password.age".publicKeys = [admin fabricator];

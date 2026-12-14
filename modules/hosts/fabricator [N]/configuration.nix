@@ -13,6 +13,7 @@ in {
       firefly-importer-ing
       home-assistant
       mealie
+      music-assistant
       pgadmin
     ];
 

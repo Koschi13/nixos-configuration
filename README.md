@@ -115,6 +115,7 @@ the gateway pointing at the IP of the server:
 | `firefly-import.lan` | Firefly III Data Importer |
 | `firefly-ing.lan` | ING importer for Firefly III |
 | `mealie.lan` | Mealie |
+| `ma.lan` | Music Assistant |
 | `pgadmin.lan` | pgAdmin |
 
 A new service adds its virtual host to `services.nginx.virtualHosts`, see
