@@ -133,10 +133,11 @@ appends the mount options of the master map to them.
 
 ### `homeserver-media-map`
 
-The shares Music Assistant on `fabricator` plays from, in the format of
-`homeserver-map`. Only the media shares, mounted read-only. Each mount path
-becomes a "Filesystem (local disk)" provider in Music Assistant. Outside of
-/home, which the service can't see.
+The shares Music Assistant and Audiobookshelf on `fabricator` play from, in
+the format of `homeserver-map`. Only the media shares, mounted read-only. The
+music becomes a "Filesystem (local disk)" provider in Music Assistant, the
+audiobooks the folder of a library in Audiobookshelf. Outside of /home, which
+Music Assistant can't see.
 
 ```
 /srv/media/music      -credentials=/run/agenix/smb-credentials ://<server>/<music share>
