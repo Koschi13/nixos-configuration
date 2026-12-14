@@ -17,6 +17,7 @@
   flake.modules.nixos.home-assistant = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     domain = "ha.lan";
@@ -27,6 +28,32 @@
     # The files the `!include`s below read. The UI writes to them, so they
     # can't be in the store, and Home Assistant doesn't start without them.
     uiFiles = ["automations.yaml" "scripts.yaml" "scenes.yaml"];
+
+    # FreeAir Connect, https://github.com/mampfes/ha_freeair_connect, in its
+    # local server mode: the units send their data to a small HTTP server of
+    # the integration and fetch comfort level and operation mode from its
+    # answers, so freeair-connect.de isn't involved. Each unit is added in the
+    # UI with its serial number and password, "Enable local server" checked
+    # and this port as the port of the local server. The FreeAir USB app sets
+    # the server address of each unit to the IP of this host.
+    #
+    # The units always send to port 80, where nginx is, which passes their
+    # paths on to the integration, see `services.nginx` below. The integration
+    # listens on all interfaces, the firewall keeps the port closed.
+    freeAirLocalServerPort = 8124;
+    freeAirConnect = pkgs.buildHomeAssistantComponent rec {
+      owner = "mampfes";
+      domain = "freeair_connect";
+      version = "2.3.0";
+      src = pkgs.fetchFromGitHub {
+        inherit owner;
+        repo = "ha_freeair_connect";
+        tag = version;
+        hash = "sha256-tQNeL7lokAofqYOk+sqORaV/1vi9RGFJIuU9iaupuOs=";
+      };
+      # Decrypts the data of the units
+      dependencies = [pkgs.home-assistant.python3Packages.py3rijndael];
+    };
   in {
     imports = with self.modules.nixos; [
       dotfiles-backup
@@ -46,12 +73,20 @@
         "isal"
 
         "default_config"
-        "hue"
         # Exposes the entities shared with Assist to MCP clients at
         # http://ha.lan/api/mcp, with a long-lived access token
         "mcp_server"
-        "sonos"
+        # Zigbee: for SONOFF dongle
+        "zha"
       ];
+
+      customComponents = with pkgs.home-assistant-custom-components; [
+        # Hue-like scene presets for any light, see
+        # https://github.com/Hypfer/hass-scene_presets
+        scene_presets
+        freeAirConnect
+      ];
+
       # The recorder's database driver
       extraPackages = python3Packages: [python3Packages.psycopg2];
       config = {
@@ -114,6 +149,11 @@
         proxyWebsockets = true;
       };
     };
+
+    # The FreeAir units request http://<IP of this host>/apps/data/blucontrol/
+    # and /apps/data/blucontrol/control/, which land in the default virtual
+    # host of `reverse-proxy`
+    services.nginx.virtualHosts."_".locations."/apps/data/blucontrol/".proxyPass = "http://127.0.0.1:${toString freeAirLocalServerPort}";
 
     networking.firewall = {
       # Sonos speakers push their state changes to this port
