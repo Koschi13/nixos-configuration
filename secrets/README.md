@@ -131,10 +131,23 @@ appends the mount options of the master map to them.
 <mount path> -credentials=/run/agenix/smb-credentials ://<server>/<share>
 ```
 
+### `homeserver-media-map`
+
+The shares Music Assistant and Audiobookshelf on `fabricator` play from, in
+the format of `homeserver-map`. Only the media shares, mounted read-only. The
+music becomes a "Filesystem (local disk)" provider in Music Assistant, the
+audiobooks the folder of a library in Audiobookshelf. Outside of /home, which
+Music Assistant can't see.
+
+```
+/srv/media/music      -credentials=/run/agenix/smb-credentials ://<server>/<music share>
+/srv/media/audiobooks -credentials=/run/agenix/smb-credentials ://<server>/<audiobook share>
+```
+
 ### `smb-credentials`
 
 The login of the shares. Always decrypted to `/run/agenix/smb-credentials`, as
-`homeserver-map` refers to that path.
+`homeserver-map` and `homeserver-media-map` refer to that path.
 
 ```
 username=<user>

@@ -7,12 +7,14 @@ in {
 
       glance
 
+      audiobookshelf
       backup
       firefly-iii
       firefly-iii-data-importer
       firefly-importer-ing
       home-assistant
       mealie
+      music-assistant
       pgadmin
     ];
 
