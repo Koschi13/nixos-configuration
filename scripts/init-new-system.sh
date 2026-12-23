@@ -64,7 +64,7 @@ mkfs.ext4 -L "$NIXROOT" "/dev/mapper/${VG_GROUP}-${NIXROOT}"
 mkswap -L "$NIXSWAP" "/dev/mapper/${VG_GROUP}-${NIXSWAP}"
 
 # Format boot partition as FAT32
-mkfs.vfat -F32 -n boot "${DISK}-part1"
+mkfs.vfat -F32 -n NIXBOOT "${DISK}-part1"
 
 # Mount NIXROOT
 mount -t ext4 "/dev/mapper/${VG_GROUP}-${NIXROOT}" /mnt
@@ -78,3 +78,10 @@ swapon "/dev/mapper/${VG_GROUP}-${NIXSWAP}"
 
 # Generate initial NixOS configuration
 nixos-generate-config --root /mnt
+
+# Report success
+GREEN='\033[1;32m'
+RESET='\033[0m'
+echo
+echo -e "${GREEN}Success: $1 is partitioned and mounted at /mnt.${RESET}"
+echo "Next: create the SSH host key, see INITIAL_SETUP.md"

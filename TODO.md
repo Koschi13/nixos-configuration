@@ -1,6 +1,6 @@
 1. [x] Agenix
 
-- [ ] Add the SSH host key of epsilon to `secrets/agenix-rules.nix` and re-encrypt
+- [x] Install beta and add its display layout (`displays.nix`)
 
 2. [ ] Switch mounts and ssh back to fixed IPs to survive VPN connections
 3. [ ] Rice Waybar

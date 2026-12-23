@@ -2,70 +2,10 @@
 
 ## Usage
 
-### Initial install
+### Setting up a new machine
 
-```shell
-nix-shell -p tmux
-
-tmux
-
-git clone https://github.com/Koschi13/nixos-configuration.git
-```
-
-`./scripts/init-new-system-old.sh <disk-id>` partitions the disk and sets up
-LUKS. **Handle with care, this wipes the disk!** It hasn't been validated
-against the current configuration yet and exits early until it is.
-
-```shell
-# Copy the public key from the yubikey to the root user of the ISO
-# E.g.: From the homeserver
-scp <username>@homeserver.lan:~/.ssh/authorized_keys /root/.ssh/
-
-# Copy the hardware-configuration.nix to an existing host (execute on existing host)
-scp root@<ip>:/mnt/etc/nixos/hardware-configuration.nix .
-```
-
-Modify the host configuration with the `hardware-configuration.nix` you copied
-over, build the configuration and copy it to the new host (all executed on
-existing host):
-
-```shell
-nix build .#nixosConfigurations.<host>.config.system.build.toplevel
-nix copy --to "ssh://root@<ip>?remote-store=local%3Froot%3D%2Fmnt" ./result
-ssh root@<ip> nixos-install --root /mnt --system "$(readlink -f result)" --no-root-passwd --no-channel-copy
-ssh -t root@<ip> nixos-enter --root /mnt -c "'passwd max'"
-```
-
-### Adding a host
-
-1. Create `modules/hosts/<host> [N]/`, e.g. by copying `epsilon [N]`, and
-   adapt it, see `modules/hosts/README.md`. Take the hardware of
-   `nixos-generate-config --show-hardware-config` into `hardware.nix`,
-   `boot.nix` and `filesystem.nix`.
-2. `git add` the new files. Flakes only see files tracked by git.
-3. Create the SSH host key that agenix decrypts the secrets with. openssh
-   is only enabled by `system-cli` and starts after the secrets are decrypted,
-   so nothing creates it in time. On a fresh install, before `nixos-install`:
-
-   ```sh
-   sudo mkdir -p /mnt/etc/ssh
-   sudo ssh-keygen -q -t ed25519 -N "" -C root@<host> \
-     -f /mnt/etc/ssh/ssh_host_ed25519_key
-   ```
-
-   On an installed host, use `/etc/ssh/ssh_host_ed25519_key` (create it the
-   same way if it's missing).
-
-4. Add the public key (`cat …/ssh_host_ed25519_key.pub`, without the comment)
-   to `secrets/agenix-rules.nix` and run `scripts/secret-edit.sh -r`. This
-   needs the YubiKey, so it's easiest on an existing host. Commit, push and
-   pull on the new host.
-5. Install (`sudo nixos-install --flake .#<host>`) or switch
-   (`./scripts/apply.sh`). `sudo ls /run/agenix` lists the secrets.
-
-The host key is the host's access to the secrets. Never commit it, and don't
-back it up: a lost host gets a new key and steps 3 and 4 again. See the
-Secrets section of `WIKI.md`.
+See [`INITIAL_SETUP.md`](INITIAL_SETUP.md) for installing a new or existing
+host on a new machine, including its secrets.
 
 ### Applying the configuration
 

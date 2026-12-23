@@ -37,7 +37,7 @@
     };
 
     # Generic SSH client setup. Hosts add their match blocks through
-    # `programs.ssh.settings`, e.g. `hosts/epsilon [N]/users/max.nix`.
+    # `programs.ssh.settings`, e.g. `hosts/alpha [N]/users/max.nix`.
     homeManager.ssh = {
       programs.ssh = {
         enable = true;

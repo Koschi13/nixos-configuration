@@ -47,8 +47,7 @@ the world-readable Nix store.
 
 Agenix decrypts at activation, so Nix can't read a secret during evaluation.
 Everything evaluated is public: to keep a value private, have a program read it
-at runtime, e.g. the autofs map of `mount-homeserver` or the SSH `Include` of
-`vw-ssm`.
+at runtime, e.g. the autofs map of `mount-homeserver`.
 
 ### agenix
 

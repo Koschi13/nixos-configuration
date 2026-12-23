@@ -3,6 +3,7 @@
     imports = with self.modules.nixos; [
       system-default
 
+      ssh
       sway
       sddm
       printing

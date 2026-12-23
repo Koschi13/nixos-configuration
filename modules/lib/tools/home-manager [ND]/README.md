@@ -40,7 +40,7 @@ Home-Manager configuration of every user in one go. No separate
 3. The `user` factory sets `home-manager.users.<username>` to import
    `homeManager.<username>`.
 4. Hosts add host specific configuration through
-   `home-manager.users.<username>`, e.g. `hosts/epsilon [N]/users/max.nix`.
+   `home-manager.users.<username>`, e.g. `hosts/alpha [N]/users/max.nix`.
 
 ```mermaid
 graph TD

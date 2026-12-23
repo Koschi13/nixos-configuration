@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the `agenix` CLI in secrets/ with the admin age key, e.g.
-#   secret-edit.sh -e git-hiq.age   edit (or create) a secret
+#   secret-edit.sh -e glance-env.age edit (or create) a secret
 #   secret-edit.sh -r               re-encrypt all after changing the keys
 #
 # The admin key is wrapped with the GPG key of the YubiKey. It and the

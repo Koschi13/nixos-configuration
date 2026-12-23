@@ -185,26 +185,3 @@ repository.
 ```
 GLANCE_LOCATION=<city>, <country>
 ```
-
-## Work (HiQ)
-
-### `git-hiq`
-
-A git config with the work identity, used for the repositories of HiQ. A
-secret, to keep the work email out of the repository.
-
-```ini
-[user]
-  name = <name>
-  email = <work email>
-```
-
-### `vw-ssh-config`
-
-An SSH config with the `Host` blocks of the VW AWS hosts, reached through the
-SSM session manager. A secret, as the host names are internal.
-
-```
-Host <name>
-  …
-```

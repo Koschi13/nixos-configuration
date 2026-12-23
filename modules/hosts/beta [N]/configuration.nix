@@ -3,21 +3,26 @@
   lib,
   ...
 }: let
-  hostname = "epsilon";
+  hostname = "beta";
 in {
   flake.modules = lib.mkMerge [
     # Setup luks
     (self.factory.luks {
       inherit hostname;
-      uuid = "d28414c3-c27c-4fcd-8e88-551a2aa67a71";
+      uuid = "4f8c0d9f-68f5-4ab2-aa6d-4dcdbd940b49";
       ssd = true;
     })
     {
-      nixos.epsilon = {
+      # The notebook for programming and everyday work, like alpha without
+      # gaming
+      nixos.beta = {
         imports = with self.modules.nixos; [
           system-desktop
 
           bluetooth
+          cachix
+          android
+          virtualisation
         ];
 
         networking = {
@@ -26,8 +31,6 @@ in {
 
         # Notifications about the battery and the power supply
         home-manager.sharedModules = [{services.poweralertd.enable = true;}];
-
-        powerManagement.cpuFreqGovernor = "powersave";
       };
     }
   ];

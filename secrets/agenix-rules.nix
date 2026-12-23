@@ -10,25 +10,23 @@ let
 
   # SSH host keys, used to decrypt the secrets at activation
   alpha = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqI79RLKudDEM66IiZe6GtUA4oh2mYZDQPeLShv3aBf";
-  epsilon = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID0VjsO3RogO7FHlyg/zyT1qJJnPDRGOvRA3DLkgbm0U";
+  beta = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMJujbMCGyOxzuZBRMiwlCmMhXO0m4C1UZYUEIc8Mifw";
   fabricator = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHDVZJEOQsUk7aw6/tSCz9ezBbJL71KrzGAeB20vDFF4";
 
-  all = [admin alpha epsilon];
+  all = [admin alpha beta];
 in {
   "smb-credentials.age".publicKeys = all ++ [fabricator];
-  "git-hiq.age".publicKeys = [admin epsilon];
   "firefly-iii-app-key.age".publicKeys = [admin fabricator];
   "firefly-iii-data-importer-auto-import-secret.age".publicKeys = [admin fabricator];
   "firefly-importer-ing-key.age".publicKeys = [admin fabricator];
   "glance-env.age".publicKeys = [admin fabricator];
   "greeter-wallpaper.jpg.age".publicKeys = all;
   "home-assistant-secrets.yaml.age".publicKeys = [admin fabricator];
-  "homeserver-map.age".publicKeys = [admin alpha];
+  "homeserver-map.age".publicKeys = [admin alpha beta];
   "homeserver-media-map.age".publicKeys = [admin fabricator];
   "pgadmin-password.age".publicKeys = [admin fabricator];
   "postgresql-admin-password.age".publicKeys = [admin fabricator];
   "restic-fabricator-password.age".publicKeys = [admin fabricator];
   "restic-fabricator-ssh-config.age".publicKeys = [admin fabricator];
   "restic-fabricator-ssh-key.age".publicKeys = [admin fabricator];
-  "vw-ssh-config.age".publicKeys = [admin epsilon];
 }
