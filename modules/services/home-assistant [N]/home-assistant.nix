@@ -81,6 +81,11 @@
         "music_assistant"
         # Zigbee: for SONOFF dongle
         "zha"
+        # Discovered on the network, they fail with missing requirements
+        # without their components: printers (IPP, pyipp) and Thread border
+        # routers like HomePods or Nest hubs (python-otbr-api)
+        "ipp"
+        "thread"
       ];
 
       customComponents = with pkgs.home-assistant-custom-components; [
@@ -115,6 +120,14 @@
         "automation ui" = "!include automations.yaml";
         "script ui" = "!include scripts.yaml";
         "scene ui" = "!include scenes.yaml";
+        # Switches the ventilation of the bedroom in the Loxone Miniserver,
+        # called with `data: {einschalten: true}` or `false`. The login is in
+        # secrets.yaml, see `age.secrets` below.
+        rest_command.lueftung_schlafzimmer = {
+          url = "http://loxone.lan/dev/sps/io/Lueftung_SZ_{{ 'Ein' if state else 'Aus' }}/Pulse";
+          username = "!secret loxone_user";
+          password = "!secret loxone_password";
+        };
       };
     };
 
@@ -141,6 +154,19 @@
     systemd.services.home-assistant = {
       requires = ["postgresql.target"];
       after = ["postgresql.target"];
+      # The path of secrets.yaml stays the same when its content changes
+      restartTriggers = [config.age.secrets.home-assistant-secrets.file];
+    };
+
+    # The values of the `!secret`s in `config`, documented in
+    # `secrets/README.md`. Linked to secrets.yaml in the config directory,
+    # where Home Assistant looks for it. The backup only contains the link.
+    age.secrets.home-assistant-secrets = {
+      file = "${self}/secrets/home-assistant-secrets.yaml.age";
+      path = "${homeAssistantConfig.configDir}/secrets.yaml";
+      owner = name;
+      group = name;
+      mode = "0400";
     };
 
     services.nginx.virtualHosts.${domain} = {

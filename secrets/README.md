@@ -119,6 +119,21 @@ Host storagebox
   StrictHostKeyChecking accept-new
 ```
 
+## Home Assistant
+
+### `home-assistant-secrets.yaml`
+
+The secrets.yaml of Home Assistant on `fabricator`, the values of the
+`!secret`s in its `configuration.yaml`. Every `!secret` in the configuration
+needs its key here: with one missing, Home Assistant rejects the whole
+configuration and starts in recovery mode.
+
+```yaml
+# Login of the Loxone Miniserver, for `rest_command.lueftung_schlafzimmer`
+loxone_user: <user>
+loxone_password: <password>
+```
+
 ## Homeserver shares
 
 ### `homeserver-map`

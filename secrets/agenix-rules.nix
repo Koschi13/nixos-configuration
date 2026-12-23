@@ -22,6 +22,7 @@ in {
   "firefly-importer-ing-key.age".publicKeys = [admin fabricator];
   "glance-env.age".publicKeys = [admin fabricator];
   "greeter-wallpaper.jpg.age".publicKeys = all;
+  "home-assistant-secrets.yaml.age".publicKeys = [admin fabricator];
   "homeserver-map.age".publicKeys = [admin alpha];
   "homeserver-media-map.age".publicKeys = [admin fabricator];
   "pgadmin-password.age".publicKeys = [admin fabricator];
