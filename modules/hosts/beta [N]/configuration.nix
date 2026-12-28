@@ -19,6 +19,7 @@ in {
         imports = with self.modules.nixos; [
           system-desktop
 
+          grub
           bluetooth
           cachix
           android
