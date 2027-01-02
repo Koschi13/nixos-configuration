@@ -63,7 +63,8 @@
         # TODO: Back to unstable once pyopenjtalk-plus' tests pass again
         stable.calibre
         mp3cat
-        puddletag
+        # TODO: Back to unstable once puddletag builds with wheel >= 0.48
+        stable.puddletag
       ];
     };
   };
