@@ -65,6 +65,9 @@
         # Connects to Home Assistant, which enables "Log in with Home
         # Assistant", see above
         "hass"
+        # Music from a server with the Subsonic API, e.g. Navidrome. Added in
+        # the UI with the URL and an account of that server.
+        "opensubsonic"
         # Live radio from the community directory radio-browser.info, which
         # lists the streams of the stations themselves. Unlike TuneIn, no ad
         # before a station starts.
